@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Планирование маршрутов</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script defer src="/static/js/app.js"></script>
+</head>
+<body>
+  <div id="plannerApp" class="page-shell">
+    <header class="site-header">
+      <div class="brand-lockup">
+        <div class="brand-logo">
+          <img src="/static/img/logo.svg" alt="Логотип">
+        </div>
+        <div class="brand-text">
+          <strong>Планирование маршрутов</strong>
+          <span>Ростов-на-Дону · route planner</span>
+        </div>
+      </div>
+      <div class="header-title">
+        <h1>Планирование маршрутов</h1>
+        <p>Оптимизация выездов к клиентам</p>
+      </div>
+      <div class="header-actions">
+        <div data-auth-guest>
+          <a class="header-link" href="/login">Вход</a>
+          <a class="header-link" href="/register">Регистрация</a>
+        </div>
+        <div class="user-chip hidden" data-auth-user>
+          <div class="user-avatar" data-user-avatar>U</div>
+          <div class="user-meta">
+            <strong data-user-name>Пользователь</strong>
+            <span data-user-email>user@example.com</span>
+          </div>
+          <a class="small-button" href="/profile">Профиль</a>
+          <button type="button" class="small-button" data-action="logout">Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <section class="app-layout">
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Загрузка адресов из файла</h3>
+                <p>Поддерживаются CSV и XLSX до 5 MB. Без фейковых координат: если адрес не найден, он будет отмечен как проблемный.</p>
+              </div>
+            </div>
+            <div class="file-picker">
+              <label class="file-drop">
+                <strong>Выберите CSV/XLSX</strong>
+                <span class="helper-text">Формат: адрес, координаты, время работы, обед, VIP/Standart.</span>
+                <input id="fileInput" type="file" accept=".csv,.xlsx,.xls">
+              </label>
+              <div class="file-meta">
+                <strong id="fileName">Файл не выбран</strong>
+                <span id="fileStatus">Ожидаем CSV или XLSX до 5 MB.</span>
+              </div>
+              <div class="inline-actions">
+                <button id="clearFile" type="button" class="secondary-button">Очистить файл</button>
+                <button id="loadTestData" type="button" class="ghost-button">Тестовые данные</button>
+              </div>
+              <div class="link-row">
+                <a href="/api/examples/simple">Скачать пример CSV</a>
+                <a href="/api/examples/extended">Скачать расширенный CSV</a>
+              </div>
+            </div>
+            <div id="warningBox" class="warning-box">
+              <strong>Предупреждения по файлу</strong>
+              <ul id="warningList" class="status-list"></ul>
+            </div>
+            <div id="clientStats"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Откуда начать маршрут?</h3>
+                <p id="startStatus">Выберите стартовую точку.</p>
+              </div>
+            </div>
+            <div class="start-options">
+              <label class="start-card active" data-start-card>
+                <input type="radio" name="startMode" value="office" checked>
+                <strong>Офис компании</strong>
+                <span>Предустановленная точка в Ростове-на-Дону.</span>
+              </label>
+              <label class="start-card" data-start-card>
+                <input type="radio" name="startMode" value="current">
+                <strong>Моё местоположение</strong>
+                <span>Использовать геолокацию браузера.</span>
+              </label>
+              <label class="start-card" data-start-card>
+                <input type="radio" name="startMode" value="manual">
+                <strong>Ручной адрес</strong>
+                <span>Найти конкретную стартовую точку через Яндекс.Карты.</span>
+              </label>
+            </div>
+            <div class="field-group" style="margin-top:16px;">
+              <label class="field-label" for="startAddress">Или введите адрес</label>
+              <input id="startAddress" class="text-input" type="text" placeholder="ул. Пушкинская, 1">
+              <button id="findAddress" type="button" class="secondary-button">Найти адрес на карте</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Параметры выезда</h3>
+                <p>Задайте рабочий старт и длительность визита для расчёта.</p>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="startTime">Время начала работы</label>
+                <input id="startTime" class="time-input" type="time" value="09:00">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="visitDuration">Длительность визита (минут)</label>
+                <input id="visitDuration" class="number-input" type="number" min="5" max="240" value="30">
+              </div>
+            </div>
+            <div class="button-column" style="margin-top:16px;">
+              <button id="buildRoute" type="button" class="primary-button">Построить оптимальный маршрут</button>
+              <button id="clearRoute" type="button" class="ghost-button">Очистить маршрут</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Итоги маршрута</h3>
+                <p id="routeCounter">Нет построенного маршрута</p>
+              </div>
+            </div>
+            <div id="summaryEmpty" class="empty-state">
+              После расчёта здесь появятся сводные показатели и список остановок.
+            </div>
+            <div id="summaryGrid" class="stats-grid hidden"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Остановки маршрута</h3>
+                <p>Порядок посещения, времена и дистанции.</p>
+              </div>
+            </div>
+            <ul id="routeList" class="route-list"></ul>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Пропущенные клиенты</h3>
+                <p>Точки, которые не удалось встроить в рабочие окна.</p>
+              </div>
+            </div>
+            <ul id="skippedList" class="skipped-list"></ul>
+          </section>
+        </aside>
+
+        <section class="map-column">
+          <div class="map-stage">
+            <div id="map"></div>
+            <div id="mapFallback" class="map-fallback"></div>
+            <div class="map-overlay">
+              <div class="map-pill">
+                <strong>Статус карты</strong>
+                <span id="mapStatus">Инициализация карты...</span>
+              </div>
+              <div class="map-pill">
+                <strong>Подсказка</strong>
+                <span>Сначала загрузите адреса, затем выберите старт и запускайте расчёт.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div id="toastContainer" class="toast-stack"></div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Планирование маршрутов</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script defer src="/static/js/app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-lockup">
+        <div class="brand-logo">
+          <img src="/static/img/logo.svg" alt="Логотип">
+        </div>
+        <div class="brand-text">
+          <strong>Система планирования маршрутов</strong>
+          <span>Ростов-на-Дону · выездные специалисты</span>
+        </div>
+      </div>
+      <div class="header-title">
+        <h1>Планирование маршрутов</h1>
+        <p>Оптимизация выездов к клиентам</p>
+      </div>
+      <div class="header-actions">
+        <div data-auth-guest>
+          <a class="header-link" href="/login">Вход</a>
+          <a class="header-link" href="/register">Регистрация</a>
+        </div>
+        <div class="user-chip hidden" data-auth-user>
+          <div class="user-avatar" data-user-avatar>U</div>
+          <div class="user-meta">
+            <strong data-user-name>Пользователь</strong>
+            <span data-user-email>user@example.com</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Маршруты без хаоса</span>
+          <h2>Одна панель для загрузки адресов, расчёта маршрута и контроля выездов по Ростову-на-Дону.</h2>
+          <p>
+            Загружайте CSV или XLSX, задавайте старт маршрута, стройте понятную последовательность визитов и
+            держите под рукой итоговую дистанцию, время и приоритетные точки.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-button" href="/app">Начать</a>
+            <a class="ghost-button" href="/login">Войти</a>
+            <a class="secondary-button" href="/register">Регистрация</a>
+          </div>
+          <ul class="hero-list">
+            <li><span>1</span><div><strong>Гибкий импорт</strong><br><small class="helper-text">CSV/XLSX с адресами, окнами работы, VIP и координатами.</small></div></li>
+            <li><span>2</span><div><strong>Понятная оптимизация</strong><br><small class="helper-text">Детерминированный greedy-алгоритм без скрытых случайностей.</small></div></li>
+            <li><span>3</span><div><strong>Карта и список остановок</strong><br><small class="helper-text">Маршрут, итоговые показатели и пропущенные клиенты в одном экране.</small></div></li>
+          </ul>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-dashboard">
+            <div class="visual-card visual-map">
+              <div class="visual-map-header">
+                <strong>Сценарий выезда</strong>
+                <span>Ростов-на-Дону</span>
+              </div>
+              <div class="visual-grid"></div>
+            </div>
+            <div class="visual-stats">
+              <div class="visual-card metric-card">
+                <span>Маршрут</span>
+                <strong>12 клиентов</strong>
+              </div>
+              <div class="visual-card metric-card">
+                <span>Дистанция</span>
+                <strong>42.8 км</strong>
+              </div>
+              <div class="visual-card metric-card">
+                <span>Пропущено</span>
+                <strong>2 адреса</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toastContainer" class="toast-stack"></div>
+</body>
+</html>

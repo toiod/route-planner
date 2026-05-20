@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль · Планирование маршрутов</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script defer src="/static/js/app.js"></script>
+</head>
+<body>
+  <div id="profilePage" class="page-shell">
+    <header class="site-header">
+      <div class="brand-lockup">
+        <div class="brand-logo"><img src="/static/img/logo.svg" alt="Логотип"></div>
+        <div class="brand-text">
+          <strong>Планирование маршрутов</strong>
+          <span>Статистика пользователя</span>
+        </div>
+      </div>
+      <div class="header-title">
+        <h1>Профиль</h1>
+        <p>История и накопленные показатели</p>
+      </div>
+      <div class="header-actions">
+        <a class="header-link" href="/app">Открыть приложение</a>
+        <button type="button" class="header-link" data-action="logout">Выйти</button>
+      </div>
+    </header>
+
+    <main class="profile-shell">
+      <div class="profile-top">
+        <div>
+          <h2 id="profileName">Пользователь</h2>
+          <p id="profileEmail">user@example.com</p>
+        </div>
+        <div class="inline-actions">
+          <a class="secondary-button" href="/app">К маршрутам</a>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="stat-card">
+          <span>Построено маршрутов</span>
+          <strong id="statRoutesBuilt">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Клиентов посещено</span>
+          <strong id="statClientsVisited">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Суммарное расстояние</span>
+          <strong id="statDistance">0 км</strong>
+        </div>
+        <div class="stat-card">
+          <span>Суммарное время</span>
+          <strong id="statTime">0 мин</strong>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="toastContainer" class="toast-stack"></div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход · Планирование маршрутов</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script defer src="/static/js/app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-lockup">
+        <div class="brand-logo"><img src="/static/img/logo.svg" alt="Логотип"></div>
+        <div class="brand-text">
+          <strong>Планирование маршрутов</strong>
+          <span>Гостевой доступ доступен без авторизации</span>
+        </div>
+      </div>
+      <div class="header-title">
+        <h1>Вход</h1>
+        <p>Оптимизация выездов к клиентам</p>
+      </div>
+      <div class="header-actions">
+        <a class="header-link" href="/">На главную</a>
+        <a class="header-link" href="/register">Регистрация</a>
+      </div>
+    </header>
+
+    <main class="auth-shell auth-panel">
+      <h2>Войти в систему</h2>
+      <p>После входа будут доступны личный профиль и сохранение статистики по построенным маршрутам.</p>
+      <form id="loginForm" class="auth-form">
+        <div class="field-group">
+          <label class="field-label" for="email">Email</label>
+          <input id="email" name="email" class="text-input" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="password">Пароль</label>
+          <input id="password" name="password" class="text-input" type="password" placeholder="Минимум 8 символов" required>
+        </div>
+        <button type="submit" class="primary-button">Войти</button>
+      </form>
+      <p class="auth-footer">Нет профиля? <a href="/register">Создать аккаунт</a></p>
+    </main>
+  </div>
+  <div id="toastContainer" class="toast-stack"></div>
+</body>
+</html>
