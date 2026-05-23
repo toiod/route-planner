@@ -14,7 +14,7 @@
 - guest-режим без авторизации;
 - регистрация и вход с JWT;
 - сохранение пользовательской статистики в SQLite;
-- карта на Яндекс.Картах с фолбэком, если API-ключ не задан;
+- карта на Яндекс.Картах, геокодирование адресов и фолбэк-отрисовка маршрута прямыми отрезками;
 - детерминированный greedy-алгоритм без случайностей.
 
 ## Стек
@@ -34,39 +34,32 @@ route-planner/
   app/
     __init__.py
     main.py
-    config.py
-    models.py
-    auth.py
-    database.py
-    route_optimizer.py
-    csv_parser.py
-    geocoding.py
-    stats.py
   static/
     css/styles.css
-    js/app.js
-    js/auth.js
-    js/map.js
     img/logo.svg
+    js/app.js
   templates/
-    landing.html
     app.html
+    landing.html
     login.html
-    register.html
     profile.html
+    register.html
   data/
-    example_simple.csv
     example_extended.csv
+    example_simple.csv
     test_data.csv
   tests/
     test_csv_parser.py
     test_optimizer.py
   .env.example
   .gitignore
+  readme.md_screenshot.png
   requirements.txt
   README.md
   run.py
 ```
+
+На текущем этапе это монолитный MVP: backend-логика собрана в `app/main.py`, а frontend-логика — в `static/js/app.js`. Для учебного проекта это упростило запуск и отладку.
 
 ## Установка
 
@@ -106,11 +99,11 @@ YANDEX_MAPS_API_KEY=
 MAX_CLIENTS=100
 DEFAULT_VISIT_DURATION=30
 OFFICE_ADDRESS=г. Ростов-на-Дону, ул. Мильчакова, 10
-OFFICE_LATITUDE=47.2189
-OFFICE_LONGITUDE=39.6277
+OFFICE_LATITUDE=47.227706
+OFFICE_LONGITUDE=39.718894
 ```
 
-`YANDEX_MAPS_API_KEY` необязателен. В проект уже подставлен дефолтный ключ из исходного учебного проекта, так что карта запускается сразу. Если захочешь заменить ключ, просто положи своё значение в `.env`.
+`YANDEX_MAPS_API_KEY` можно оставить пустым, если карта не нужна. В этом случае расчёт маршрута продолжит работать, но геокодирование и визуализация на карте будут недоступны. Если файла `.env` нет вообще, приложение использует встроенный демонстрационный ключ из кода.
 
 ## Формат CSV/XLSX
 
@@ -160,9 +153,11 @@ score = priority_weight - distance_penalty - waiting_penalty - lateness_penalty
 - `Standart = +30`
 - `distance_penalty = distance_km * 2`
 - `waiting_penalty = wait_minutes * 0.2`
-- `lateness_penalty = max(0, arrival_after_work_start) * 0.05`
+- `lateness_penalty = max(0, service_start_minutes - work_start) * 0.05`
 
 Точки без координат или с невозможным окном попадают в `skipped`.
+
+Важно: порядок посещения клиентов рассчитывает backend-алгоритм приложения. Яндекс.Карты не принимают решение, кого посещать первым; они используются только для геокодирования адресов и для отрисовки уже построенного маршрута.
 
 ## Реализованные страницы
 
@@ -209,10 +204,23 @@ python -m unittest discover -s tests
 
 ## Архитектура
 
-- `app/main.py` — FastAPI приложение и эндпоинты;
-- `app/csv_parser.py` — чтение и нормализация CSV/XLSX;
-- `app/route_optimizer.py` — расчёт маршрута и summary;
-- `app/auth.py` / `app/database.py` / `app/stats.py` — авторизация, SQLite и статистика;
-- `static/js/map.js` — работа с Яндекс.Картами и геокодированием;
-- `static/js/app.js` — сценарии основного экрана;
-- `static/js/auth.js` — JWT, профиль и auth UI.
+- `app/main.py` — backend-монолит: конфиг, Pydantic-модели, авторизация, SQLite, парсинг CSV/XLSX, оптимизатор маршрута и все API endpoints.
+- `static/js/app.js` — frontend-монолит: auth UI, работа с Яндекс.Картами, геокодирование, загрузка файлов, запуск оптимизации и отрисовка результатов.
+- `templates/*.html` — пять HTML-страниц приложения: landing, planner, login, register, profile.
+- `static/css/styles.css` — общие стили для всех страниц.
+- `data/*.csv` — примеры входных файлов и тестовый датасет.
+- `tests/*.py` — unit-тесты парсинга и оптимизатора.
+
+## Авторизация и хранение данных
+
+- Пользователи хранятся в таблице `users`, статистика — в таблице `user_stats`.
+- Пароли не сохраняются в открытом виде: для каждого пользователя генерируется отдельная `salt`, после чего пароль хешируется через `PBKDF2-HMAC-SHA256`.
+- После входа сервер выдаёт `JWT`-токен, который фронтенд отправляет в `Authorization: Bearer ...`.
+- В базе сохраняется агрегированная статистика пользователя: число построенных маршрутов, число посещённых клиентов, суммарная дистанция и суммарное время. История каждого маршрута отдельно не хранится.
+
+## Роль Яндекс.Карт
+
+- Яндекс.Карты используются для загрузки карты на фронтенде.
+- При отсутствии координат у клиента фронтенд может запросить геокодирование адреса через Yandex Maps API.
+- После расчёта backend отдаёт последовательность точек, а фронтенд просит Яндекс построить красивую линию маршрута по дорогам.
+- Если API маршрутизации недоступен, приложение рисует запасной вариант маршрута обычной ломаной линией между точками.
